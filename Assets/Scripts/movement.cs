@@ -7,7 +7,10 @@ public class movement : MonoBehaviour
 
 
     public float speed = 5f;
+    float groundSpeed;
+    float airSpeed;
     public float jumpPower = 0.01f;
+    public float slideMult = 1.8f;
 
     public float gravity = 9.81f;
 
@@ -24,10 +27,15 @@ public class movement : MonoBehaviour
 
     Vector3 moveDir = Vector3.zero;
 
+    float sliding = 0f;
+    Vector3 LDSave;
+    float slid = 0f;
+
     public InputSystem_Actions input;
 
     private InputAction move;
     private InputAction jump;
+    private InputAction slide;
     
     void Awake()
     {
@@ -41,18 +49,23 @@ public class movement : MonoBehaviour
 
         jump = input.Player.Jump;
         jump.Enable();
+
+        slide = input.Player.Slide;
+        slide.Enable();
     }
 
     void OnDisable()
     {
         move.Disable();
         jump.Disable();
+        slide.Disable();
     }
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
-        
+        airSpeed = speed * 0.35f;
+        groundSpeed = speed;
     }
 
     // Update is called once per frame
@@ -63,20 +76,37 @@ public class movement : MonoBehaviour
         moveDir.x = move.ReadValue<Vector2>().x;
         moveDir.y = jump.ReadValue<float>();
         moveDir.z = move.ReadValue<Vector2>().y;
-   
+        sliding = slide.ReadValue<float>();
 
+        Debug.Log("ldsave: " + LDSave);
+        if (sliding == 0) {
+            rb.AddForce(moveDir.z * speed * lookDir.forward * Time.deltaTime, ForceMode.VelocityChange);
+            rb.AddForce(moveDir.x * speed * lookDir.right * Time.deltaTime, ForceMode.VelocityChange);
+            slid = 0;
+        }
+        else
+        {
+            if (slid == 0)
+            {
+                LDSave = lookDir.forward;
+                slid = 1;
+            }
+            rb.AddForce(speed * slideMult * LDSave * Time.deltaTime, ForceMode.VelocityChange);
 
-        
-        rb.AddForce(moveDir.z * speed * lookDir.forward * Time.deltaTime, ForceMode.VelocityChange);
-        rb.AddForce(moveDir.x * speed * lookDir.right * Time.deltaTime, ForceMode.VelocityChange);
+        } 
+
 
 
         if (grounded)
         {
+            speed = groundSpeed;
+
+            rb.AddForce(moveDir.y * jumpPower * lookDir.up, ForceMode.Impulse);
 
             
-            rb.AddForce(moveDir.y * jumpPower * lookDir.up, ForceMode.Impulse);
-            
+
+
+
             /*
             if(moveDir.z == 0 && moveDir.x == 0)
             {
@@ -87,12 +117,14 @@ public class movement : MonoBehaviour
                 rb.AddForce(friction.x * -lookDir.right * Time.deltaTime, ForceMode.VelocityChange);
             }*/
 
-
+            rb.linearDamping = 5f;
          
         }
         else
         {
             rb.AddForce(gravity * -lookDir.up, ForceMode.Acceleration);
+            rb.linearDamping = 0.8f;
+            speed = airSpeed;
         }
 
 

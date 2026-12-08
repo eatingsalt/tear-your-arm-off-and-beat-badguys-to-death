@@ -17,6 +17,11 @@ public class lookAtPlayer : MonoBehaviour
     // Update is called once per frame
     void FixedUpdate()
     {
+      
+
         this.transform.LookAt(player);
+
+
+
     }
 }

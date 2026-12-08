@@ -42,7 +42,7 @@ public class firstPersonCam : MonoBehaviour
     }
 
     // Update is called once per frame
-    void Update()
+    void FixedUpdate()
     {
         PlayerPrefs.SetFloat("currentSensitivity", sens );
 
