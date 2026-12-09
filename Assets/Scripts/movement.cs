@@ -78,7 +78,6 @@ public class movement : MonoBehaviour
         moveDir.z = move.ReadValue<Vector2>().y;
         sliding = slide.ReadValue<float>();
 
-        Debug.Log("ldsave: " + LDSave);
         if (sliding == 0) {
             rb.AddForce(moveDir.z * speed * lookDir.forward * Time.deltaTime, ForceMode.VelocityChange);
             rb.AddForce(moveDir.x * speed * lookDir.right * Time.deltaTime, ForceMode.VelocityChange);
