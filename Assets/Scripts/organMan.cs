@@ -14,7 +14,8 @@ public class organMan : MonoBehaviour, IInteract
         "Give me your flesh and ill give you power"
     };
 
-    private bool interacting = false;
+
+    private bool offering = false;
 
     public string interactMessage => "Press E to talk";
 
@@ -23,14 +24,15 @@ public class organMan : MonoBehaviour, IInteract
 
     void Update()
     {
-        if (!interacting)
-        {
-            lineCount = 0;
-        }
+        
     }
 
     void nextLine()
     {
+        if(offering == true)
+        {
+            closeOffer();
+        }
         if(lineCount != lineAmt)
         {
             diaBox.text = lines[lineCount];
@@ -39,19 +41,27 @@ public class organMan : MonoBehaviour, IInteract
         }
         else
         {
-            offers();
+            offer();
+            offering = true;
         }
     }
 
-    void offers()
+    void offer()
     {
-        Debug.Log("offering");
+        UIManager.OpenUI();
+
+
+    }
+
+    void closeOffer()
+    {
+        UIManager.CloseUI();
     }
     
     public void Interact()
     {
-        interacting = true;
         nextLine();
     }
+    
     
 }

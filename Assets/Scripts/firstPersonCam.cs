@@ -5,7 +5,7 @@ using UnityEngine.InputSystem;
 
 public class firstPersonCam : MonoBehaviour
 {
-    public float sens = 100f;
+    public float sens = 150f;
     public Transform body;
 
     float xRot = 0f;

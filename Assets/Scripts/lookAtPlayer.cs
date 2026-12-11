@@ -6,6 +6,8 @@ public class lookAtPlayer : MonoBehaviour
 {
 
     public Transform player;
+    public Transform orientation;
+    public Transform visualOrient;
 
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
@@ -19,9 +21,9 @@ public class lookAtPlayer : MonoBehaviour
     {
       
 
-        this.transform.LookAt(player);
+        orientation.LookAt(player);
 
-
+        visualOrient.rotation = Quaternion.Euler(0, orientation.rotation.eulerAngles.y, 0);
 
     }
 }

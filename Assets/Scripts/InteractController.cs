@@ -16,6 +16,9 @@ public class InteractController : MonoBehaviour
 
     private InputAction interacted;
 
+    private bool waitForNextInput = false;
+
+    [SerializeField] LayerMask interLayer;
 
     IInteract targetInter;
 
@@ -42,8 +45,12 @@ public class InteractController : MonoBehaviour
     {
 
         UpdateInter();
-        UpdateInterText();
-        CheckInterInput();
+
+        if(interacted.ReadValue<float>() == 0)
+        {
+            waitForNextInput = false;
+        }
+        
 
     }
 
@@ -51,12 +58,15 @@ public class InteractController : MonoBehaviour
     {
         Ray ray = cam.ViewportPointToRay(new Vector2(0.5f, 0.5f));
 
-        Physics.Raycast(ray, out RaycastHit hit, interDist);
+        Physics.Raycast(ray, out RaycastHit hit, interDist, interLayer);
 
         targetInter = hit.collider?.GetComponent<IInteract>();
 
+        
+        UpdateInterText();
+        CheckInterInput();
 
-    }
+    }  
 
     void UpdateInterText()
     {
@@ -72,9 +82,10 @@ public class InteractController : MonoBehaviour
 
     void CheckInterInput()
     {
-        if (targetInter != null && (interacted.ReadValue<float>() == 1))
+        if (targetInter != null && (interacted.ReadValue<float>() == 1) && (!waitForNextInput))
         {
             targetInter.Interact();
+            waitForNextInput = true;
         }
     }
 

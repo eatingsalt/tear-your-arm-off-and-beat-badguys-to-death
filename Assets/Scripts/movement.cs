@@ -61,6 +61,13 @@ public class movement : MonoBehaviour
         slide.Disable();
     }
 
+    public void UpdateData(float newSpeed)
+    {
+        speed = newSpeed;
+        airSpeed = speed * 0.35f;
+        groundSpeed = speed;
+    }
+
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
