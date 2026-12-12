@@ -28,15 +28,21 @@ public class movement : MonoBehaviour
     Vector3 moveDir = Vector3.zero;
 
     float sliding = 0f;
-    Vector3 LDSave;
+    Vector3 LDFSave;
+    Vector3 LDRSave;
     float slid = 0f;
+    float FIfor = 0f;
+    float FIright = 0f;
+    Vector3 realSlideDir = Vector3.zero;
 
     public InputSystem_Actions input;
 
     private InputAction move;
     private InputAction jump;
     private InputAction slide;
-    
+
+    [SerializeField] Transform mainBody;
+
     void Awake()
     {
         input = new InputSystem_Actions();
@@ -78,28 +84,53 @@ public class movement : MonoBehaviour
     // Update is called once per frame
     void FixedUpdate()
     {
-        grounded = Physics.CheckSphere(groundCheck.position, 0.1f, groundLayer);
+        grounded = Physics.CheckSphere(groundCheck.position, 0.3f, groundLayer);
 
         moveDir.x = move.ReadValue<Vector2>().x;
         moveDir.y = jump.ReadValue<float>();
         moveDir.z = move.ReadValue<Vector2>().y;
         sliding = slide.ReadValue<float>();
 
-        if (sliding == 0) {
-            rb.AddForce(moveDir.z * speed * lookDir.forward * Time.deltaTime, ForceMode.VelocityChange);
-            rb.AddForce(moveDir.x * speed * lookDir.right * Time.deltaTime, ForceMode.VelocityChange);
-            slid = 0;
+
+        if (grounded) { 
+
+            if (sliding == 0)
+            {
+                defMove();
+                slid = 0;
+            }
+            else
+            {
+
+
+                if (slid == 0)
+                {
+                    LDFSave = lookDir.forward;
+                    LDRSave = lookDir.right;
+                    FIfor = moveDir.z;
+                    FIright = moveDir.x;
+                    slid = 1;
+                }
+                if (slid == 1)
+                {
+
+
+                    realSlideDir = ((LDFSave * FIfor) + (LDRSave * FIright)).normalized;
+                    slid = 2;
+                }
+
+                mainBody.localScale = new Vector3(1, 0.5f, 1);
+                rb.AddForce(speed * slideMult * realSlideDir * Time.deltaTime, ForceMode.VelocityChange);
+
+
+
+            }
         }
         else
         {
-            if (slid == 0)
-            {
-                LDSave = lookDir.forward;
-                slid = 1;
-            }
-            rb.AddForce(speed * slideMult * LDSave * Time.deltaTime, ForceMode.VelocityChange);
-
-        } 
+            defMove();
+            mainBody.localScale = new Vector3(1, 1, 1);
+        }
 
 
 
@@ -109,25 +140,13 @@ public class movement : MonoBehaviour
 
             rb.AddForce(moveDir.y * jumpPower * lookDir.up, ForceMode.Impulse);
 
-            
-
-
-
-            /*
-            if(moveDir.z == 0 && moveDir.x == 0)
-            {
-                friction.x = Mathf.Lerp(rb.linearVelocity.x * lookDir.right.magnitude, 0, frictionRate * Time.deltaTime);
-                friction.y = Mathf.Lerp(rb.linearVelocity.z * lookDir.forward.magnitude, 0, frictionRate * Time.deltaTime);
-                //rb.linearVelocity = new Vector3(friction.x, rb.linearVelocity.y, friction.y);
-                rb.AddForce(friction.y * -lookDir.forward * Time.deltaTime, ForceMode.VelocityChange);
-                rb.AddForce(friction.x * -lookDir.right * Time.deltaTime, ForceMode.VelocityChange);
-            }*/
-
+     
             rb.linearDamping = 5f;
          
         }
         else
         {
+            slid = 0;
             rb.AddForce(gravity * -lookDir.up, ForceMode.Acceleration);
             rb.linearDamping = 0.8f;
             speed = airSpeed;
@@ -135,5 +154,11 @@ public class movement : MonoBehaviour
 
 
 
+    }
+
+    public void defMove()
+    {
+        rb.AddForce(moveDir.z * speed * lookDir.forward * Time.deltaTime, ForceMode.VelocityChange);
+        rb.AddForce(moveDir.x * speed * lookDir.right * Time.deltaTime, ForceMode.VelocityChange);
     }
 }
