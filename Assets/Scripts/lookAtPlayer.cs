@@ -19,7 +19,7 @@ public class lookAtPlayer : MonoBehaviour
     // Update is called once per frame
     void FixedUpdate()
     {
-      
+        
 
         orientation.LookAt(player);
 

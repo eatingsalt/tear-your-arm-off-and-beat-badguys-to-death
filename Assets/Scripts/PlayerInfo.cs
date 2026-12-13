@@ -5,6 +5,8 @@ public class PlayerInfo : MonoBehaviour
 
     public static float hp;
     public static float dmgMult;
+    public static float slapdamage;
+    public static float punchdamage;
 
 
     public static float speed;
@@ -14,13 +16,30 @@ public class PlayerInfo : MonoBehaviour
     private movement PlayerMove;
     private stats PlayerStats;
 
+    void Awake()
+    {
+        
+        hp = 100;
+        dmgMult = 1;
+        speed = 80;
+        slapdamage = 25;
+        punchdamage = 40;
+    }
+
+    void Start()
+    {
+        getPlayer();
+        updatePlayer();
+
+    }
+
     public void getPlayer()
     {
         if(!dataObtained)
         {
             dataObtained = true;
-            PlayerMove = GameObject.Find("Player").GetComponent<movement>();
-            PlayerStats = GameObject.Find("Player").GetComponent<stats>();
+            PlayerMove = GameObject.Find("Body").GetComponent<movement>();
+            PlayerStats = GameObject.Find("Body").GetComponent<stats>();
         }
         if(PlayerMove != null || PlayerStats != null)
         {
@@ -38,7 +57,7 @@ public class PlayerInfo : MonoBehaviour
     private void updatePlayer()
     {
         PlayerMove.UpdateData(speed);
-        PlayerStats.UpdateData(hp, dmgMult);
+        PlayerStats.UpdateData(hp, dmgMult, slapdamage, punchdamage);
     }
     
     

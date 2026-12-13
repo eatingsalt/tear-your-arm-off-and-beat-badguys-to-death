@@ -1,20 +1,24 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
+using System.Collections;
 
 
 public class movement : MonoBehaviour
 {
 
+    [SerializeField] Animator anim;
 
     public float speed = 5f;
     float groundSpeed;
     float airSpeed;
-    public float jumpPower = 0.01f;
+    public float jumpPower = 0.0005f;
     public float slideMult = 1.8f;
 
     public float gravity = 9.81f;
 
     bool grounded = false;
+    bool realGrounded = false;
+    bool alreadyAir = false;
 
     public Transform groundCheck;
     public Transform lookDir;
@@ -84,18 +88,42 @@ public class movement : MonoBehaviour
     // Update is called once per frame
     void FixedUpdate()
     {
-        grounded = Physics.CheckSphere(groundCheck.position, 0.3f, groundLayer);
+
+        realGrounded = Physics.CheckSphere(groundCheck.position, 0.3f, groundLayer);
+
+        if ((realGrounded) && (!alreadyAir)) {
+            alreadyAir = true;
+            StartCoroutine(coyoteTime());
+            
+        }
+        
 
         moveDir.x = move.ReadValue<Vector2>().x;
         moveDir.y = jump.ReadValue<float>();
         moveDir.z = move.ReadValue<Vector2>().y;
         sliding = slide.ReadValue<float>();
 
+        if ((moveDir.x == 0) && (moveDir.z == 0)){
+            anim.SetBool("Moving", false);
+        }
+        else
+        {
+            anim.SetBool("Moving", true);
+
+        }
+
+        if (sliding == 0)
+        {
+            mainBody.localScale = new Vector3(1, 1, 1);
+
+        }
 
         if (grounded) { 
 
             if (sliding == 0)
             {
+         
+
                 defMove();
                 slid = 0;
             }
@@ -121,6 +149,7 @@ public class movement : MonoBehaviour
 
                 mainBody.localScale = new Vector3(1, 0.5f, 1);
                 rb.AddForce(speed * slideMult * realSlideDir * Time.deltaTime, ForceMode.VelocityChange);
+                
 
 
 
@@ -134,12 +163,17 @@ public class movement : MonoBehaviour
 
 
 
+
         if (grounded)
         {
             speed = groundSpeed;
 
+            if (moveDir.y != 0)
+            {
+                grounded = realGrounded;
+            }
             rb.AddForce(moveDir.y * jumpPower * lookDir.up, ForceMode.Impulse);
-
+            
      
             rb.linearDamping = 5f;
          
@@ -147,7 +181,7 @@ public class movement : MonoBehaviour
         else
         {
             slid = 0;
-            rb.AddForce(gravity * -lookDir.up, ForceMode.Acceleration);
+            rb.AddForce(gravity * -Vector3.up * 2, ForceMode.Acceleration);
             rb.linearDamping = 0.8f;
             speed = airSpeed;
         }
@@ -160,5 +194,13 @@ public class movement : MonoBehaviour
     {
         rb.AddForce(moveDir.z * speed * lookDir.forward * Time.deltaTime, ForceMode.VelocityChange);
         rb.AddForce(moveDir.x * speed * lookDir.right * Time.deltaTime, ForceMode.VelocityChange);
+    }
+
+    IEnumerator coyoteTime()
+    {
+        yield return new WaitForSeconds(0.01f);
+
+        grounded = realGrounded;
+        alreadyAir = false;
     }
 }
