@@ -10,7 +10,9 @@ public class stats : MonoBehaviour
     public float slapDmg;
     public float punchDmg;
 
+    [SerializeField] Transform checkPoint;
 
+    [SerializeField] Room[] rooms;
 
     public void UpdateData(float newHP, float newDmgMult, float newSlapDmg, float newPunchDmg)
     {
@@ -47,5 +49,11 @@ public class stats : MonoBehaviour
     {
         Debug.Log("Died");
         hp = maxhp;
+        transform.position = checkPoint.position;
+        foreach(Room room in rooms)
+        {
+            room.cleared = false;
+            room.playerEntered = false;
+        }
     }
 }

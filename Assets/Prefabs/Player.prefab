@@ -791,7 +791,7 @@ GameObject:
   - component: {fileID: 6501938095601133377}
   m_Layer: 6
   m_Name: Body
-  m_TagString: Untagged
+  m_TagString: Player
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -909,7 +909,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::movement
   anim: {fileID: 3066926692871324216}
   speed: 80
-  jumpPower: 16
+  jumpPower: 10
   slideMult: 1.8
   gravity: 12
   groundCheck: {fileID: 1056114862307092305}
@@ -1016,6 +1016,7 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 512
   anim: {fileID: 3066926692871324216}
+  backanim: {fileID: 0}
   attacking: 0
   st: {fileID: 6807539219898743387}
   rb: {fileID: 6831461150959903802}

@@ -11,9 +11,9 @@ public class lookAtPlayer : MonoBehaviour
 
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
+    void Awake()
     {
-        
+        player = GameObject.Find("Body").transform;
     }
 
     // Update is called once per frame

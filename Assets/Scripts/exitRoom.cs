@@ -7,6 +7,8 @@ public class exitRoom : MonoBehaviour
     [SerializeField] LayerMask playerLayer;
     [SerializeField] float lockedPosY;
     [SerializeField] Transform checkspot;
+    [SerializeField] endgame endgam;
+
 
     bool playerHit;
 
@@ -24,6 +26,7 @@ public class exitRoom : MonoBehaviour
         {
             doorCol.enabled = true;
             door.transform.position = new Vector3(door.transform.position.x, Mathf.Lerp(door.transform.position.y, lockedPosY, 0.2f), door.transform.position.z);
+            endgam.end();
         }
     }
 }

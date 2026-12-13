@@ -17,6 +17,12 @@ public abstract class Enemy : MonoBehaviour
     [SerializeField] protected Transform atkPoint;
     [SerializeField] protected LayerMask playerLayer;
 
+    [SerializeField] protected Animator anim;
+    [SerializeField] protected Animator backanim;
+
+    [SerializeField] protected Transform orient;
+
+
 
 
 
@@ -41,6 +47,7 @@ public abstract class Enemy : MonoBehaviour
         rb.AddExplosionForce(15, this.transform.localPosition, 0.01f, 20, ForceMode.Impulse);
         yield return new WaitForSeconds(3f);
         this.col.enabled = false;
+        transform.parent.GetComponent<Room>().minusEnemy();
         gameObject.SetActive(false);
     }
 

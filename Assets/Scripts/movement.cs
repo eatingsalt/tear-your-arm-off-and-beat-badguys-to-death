@@ -11,7 +11,7 @@ public class movement : MonoBehaviour
     public float speed = 5f;
     float groundSpeed;
     float airSpeed;
-    public float jumpPower = 0.0005f;
+    public float jumpPower = 10f;
     public float slideMult = 1.8f;
 
     public float gravity = 9.81f;

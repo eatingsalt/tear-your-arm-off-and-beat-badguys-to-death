@@ -17,5 +17,6 @@ public abstract class Weapon : MonoBehaviour
 
     [SerializeField] protected Animator anim;
 
+
     public bool attacking;
 }
